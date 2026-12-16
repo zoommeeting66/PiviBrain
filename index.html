@@ -1,0 +1,2033 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiviBrain - Personal Visual Bookmark & Second Brain</title>
+  
+  <!-- Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Custom CSS for Glassmorphism & Animations -->
+  <style>
+    :root {
+      --brand: #7C3AED;
+      --brand-light: #EDE9FE;
+      --brand-glow: rgba(124, 58, 237, 0.15);
+      --font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: radial-gradient(circle at 10% 20%, rgba(243, 239, 255, 0.6) 0%, rgba(255, 255, 255, 0.9) 90.1%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Classes */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+    }
+
+    .glass-panel-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .glass-panel-hover:hover {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(124, 58, 237, 0.25);
+      box-shadow: 0 12px 40px 0 rgba(124, 58, 237, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .glass-card-purple {
+      background: linear-gradient(135deg, rgba(237, 233, 254, 0.7) 0%, rgba(255, 255, 255, 0.8) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(124, 58, 237, 0.15);
+    }
+
+    .glass-sidebar {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid rgba(124, 58, 237, 0.08);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      transition: all 0.2s ease-in-out;
+    }
+    
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: #7C3AED;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+      outline: none;
+    }
+
+    /* Scrollbar customization */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(124, 58, 237, 0.2);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(124, 58, 237, 0.4);
+    }
+
+    /* Shimmer animation */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-bg {
+      background: linear-gradient(90deg, #f3f3f3 25%, #ececec 50%, #f3f3f3 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    /* Fancy Tag badging */
+    .badge-work { background-color: rgba(99, 102, 241, 0.12); color: #4F46E5; }
+    .badge-study { background-color: rgba(168, 85, 247, 0.12); color: #8B5CF6; }
+    .badge-travel { background-color: rgba(236, 72, 153, 0.12); color: #DB2777; }
+    .badge-ideas { background-color: rgba(245, 158, 11, 0.12); color: #D97706; }
+    .badge-home { background-color: rgba(16, 185, 129, 0.12); color: #059669; }
+    .badge-other { background-color: rgba(107, 114, 128, 0.12); color: #4B5563; }
+
+    /* Custom Gradients for Boards */
+    .bg-gradient-purple-pink { background: linear-gradient(135deg, #A78BFA 0%, #F472B6 100%); }
+    .bg-gradient-blue-indigo { background: linear-gradient(135deg, #60A5FA 0%, #4F46E5 100%); }
+    .bg-gradient-emerald-teal { background: linear-gradient(135deg, #34D399 0%, #059669 100%); }
+    .bg-gradient-amber-rose { background: linear-gradient(135deg, #FBBF24 0%, #F43F5E 100%); }
+    .bg-gradient-lavender-cyan { background: linear-gradient(135deg, #C084FC 0%, #22D3EE 100%); }
+    .bg-gradient-sunset { background: linear-gradient(135deg, #F87171 0%, #F59E0B 100%); }
+
+    /* Drag over highlight */
+    .drag-over {
+      border: 2px dashed #7C3AED !important;
+      background: rgba(124, 58, 237, 0.05) !important;
+    }
+  </style>
+
+  <!-- Vue 3 App -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body class="antialiased text-slate-800">
+
+  <div id="app" class="min-height-screen flex flex-col md:flex-row" v-cloak>
+    
+    <!-- Toast Notification System -->
+    <div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
+      <transition-group name="toast">
+        <div v-for="toast in toasts" :key="toast.id" 
+             class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border border-white/40 pointer-events-auto transition-all duration-300"
+             :class="toast.type === 'success' ? 'bg-emerald-500 text-white' : toast.type === 'error' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-white'">
+          <span class="text-sm font-medium">{{ toast.message }}</span>
+          <button @click="dismissToast(toast.id)" class="text-white/80 hover:text-white transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </transition-group>
+    </div>
+
+    <!-- MOBILE TOP BAR -->
+    <header class="md:hidden flex items-center justify-between px-5 py-4 bg-white/95 border-b border-slate-100 sticky top-0 z-40 backdrop-blur-md">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-600/20">P</div>
+        <div>
+          <h1 class="font-extrabold text-indigo-950 text-base leading-tight">PiviBrain</h1>
+          <p class="text-[10px] text-indigo-500/80 tracking-wide font-medium">Save it. Keep it. Find it.</p>
+        </div>
+      </div>
+      <button @click="toggleMobileMenu" class="p-2 text-slate-600 hover:text-indigo-600 focus:outline-none">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path v-if="!isMobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
+          <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- SIDEBAR -->
+    <aside :class="{'translate-x-0': isMobileMenuOpen, '-translate-x-full': !isMobileMenuOpen}" 
+           class="fixed inset-y-0 left-0 w-72 md:w-64 glass-sidebar flex flex-col z-50 md:sticky md:translate-x-0 transition-transform duration-300 ease-in-out md:h-screen">
+      
+      <!-- LOGO AREA (DESKTOP) -->
+      <div class="hidden md:flex items-center gap-3 px-6 py-6">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/30">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-black text-indigo-950 text-lg leading-tight tracking-tight">PiviBrain</h1>
+          <p class="text-[10px] text-indigo-500 tracking-wider font-semibold">Personal Visual Second Brain</p>
+        </div>
+      </div>
+
+      <!-- CREATE BOARD BUTTON -->
+      <div class="px-5 mb-5 mt-4 md:mt-1">
+        <button @click="openCreateBoardModal" 
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>สร้างบอร์ดใหม่</span>
+        </button>
+      </div>
+
+      <!-- MAIN MENU -->
+      <div class="px-3 flex-1 overflow-y-auto space-y-6">
+        <!-- Navigation -->
+        <div>
+          <h3 class="px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">เมนูหลัก</h3>
+          <ul class="space-y-1">
+            <li v-for="menu in menus" :key="menu.id">
+              <button @click="setActiveTab(menu.id)" 
+                      class="w-full flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-all group"
+                      :class="activeTab === menu.id ? 'bg-indigo-50 text-indigo-600 font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+                <div class="flex items-center gap-3">
+                  <span class="w-5 h-5 flex items-center justify-center text-slate-400 group-hover:text-indigo-500 transition-colors" :class="{'text-indigo-600': activeTab === menu.id}" v-html="menu.icon"></span>
+                  <span>{{ menu.title }}</span>
+                </div>
+                <!-- Optional badges -->
+                <span v-if="menu.id === 'home'" class="text-xs bg-indigo-100 text-indigo-600 font-bold px-2 py-0.5 rounded-full">
+                  {{ boards.filter(b => !b.archived && !b.deleted).length }}
+                </span>
+                <span v-else-if="menu.id === 'archive'" class="text-xs bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded-full">
+                  {{ boards.filter(b => b.archived && !b.deleted).length }}
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- QUICK FILTERS BY ITEM TYPE -->
+        <div>
+          <div class="flex items-center justify-between px-4 mb-2">
+            <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">แยกตามประเภท</h3>
+            <span class="text-[10px] text-slate-400 font-medium">ไอเทมทั้งหมด</span>
+          </div>
+          <ul class="space-y-1">
+            <li v-for="filter in typeFilters" :key="filter.id">
+              <button @click="setActiveTab(filter.id)" 
+                      class="w-full flex items-center justify-between px-4 py-2 rounded-lg text-xs font-semibold transition-all group"
+                      :class="activeTab === filter.id ? 'bg-purple-50 text-purple-700 font-bold border-l-4 border-purple-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+                <div class="flex items-center gap-3">
+                  <span class="w-4 h-4 flex items-center justify-center text-slate-400 group-hover:text-purple-500 transition-colors" :class="{'text-purple-600': activeTab === filter.id}" v-html="filter.icon"></span>
+                  <span>{{ filter.title }}</span>
+                </div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold group-hover:bg-purple-100 group-hover:text-purple-600 transition-colors">
+                  {{ countItemsByType(filter.type) }}
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SIDEBAR FOOTER / PROFILE -->
+      <div class="p-4 border-t border-slate-100 bg-white/40 flex items-center justify-between gap-3 mt-auto">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
+            PV
+          </div>
+          <div class="overflow-hidden">
+            <p class="text-xs font-bold text-slate-800 truncate leading-none mb-1">PiviBrain Assistant</p>
+            <p class="text-[10px] text-slate-500 truncate">สมองที่สองจัดกลุ่มไอเดียคุณ</p>
+          </div>
+        </div>
+        <!-- Reset Database Helper Button (Highly valuable for testers) -->
+        <button @click="resetToDefaultMockData" title="รีเซ็ตข้อมูลตัวอย่างใหม่" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY SECTION -->
+    <main class="flex-1 flex flex-col min-h-screen overflow-x-hidden md:max-w-[calc(100%-256px)]">
+      
+      <!-- TOP BAR -->
+      <nav class="hidden md:flex items-center justify-between px-8 py-5 border-b border-slate-100 bg-white/60 backdrop-blur-md sticky top-0 z-30">
+        <!-- Search and Navigation Path -->
+        <div class="flex-1 max-w-lg">
+          <div class="relative group">
+            <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+            <input type="text" 
+                   ref="searchInput"
+                   v-model="searchQuery"
+                   placeholder="ค้นหาบอร์ด, ลิงก์, โน้ต หรือภาพ... (กด Ctrl + K เพื่อค้นหา)" 
+                   class="w-full pl-10 pr-16 py-2.5 rounded-xl glass-input text-sm placeholder-slate-400 font-medium" />
+            <!-- Keyboard Shortcut Hint -->
+            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+              <kbd class="px-2 py-0.5 text-[10px] font-bold text-slate-400 bg-slate-100/80 border border-slate-200/50 rounded shadow-sm">Ctrl K</kbd>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Time or Breadcrumb Status -->
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white/50 px-3.5 py-1.5 rounded-full border border-slate-200/40">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Local Database Active</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- MOBILE SEARCH BAR (CONDITIONAL) -->
+      <div class="md:hidden px-4 pt-3 pb-1 bg-white/50 backdrop-blur-md border-b border-slate-100">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <input type="text" 
+                 v-model="searchQuery"
+                 placeholder="ค้นหาใน PiviBrain..." 
+                 class="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- MAIN CONTAINER -->
+      <div class="container flex-1 max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-6">
+
+        <!-- WELCOME HERO BANNER (Only visible in General lists, not specific filters) -->
+        <transition name="fade">
+          <div v-if="activeTab === 'home' && !searchQuery" 
+               class="relative rounded-2xl overflow-hidden glass-card-purple border border-indigo-100/50 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl shadow-indigo-500/5">
+            <!-- Background Blob Decorators -->
+            <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-indigo-200/40 blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-purple-200/30 blur-3xl pointer-events-none"></div>
+
+            <!-- Left Text Content -->
+            <div class="space-y-2 relative z-10 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-indigo-100 text-indigo-700">Second Brain</span>
+                <span class="text-xs text-indigo-500 font-bold">Personal Visual Bookmark & Organizer</span>
+              </div>
+              <h2 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                สวัสดีคุณผู้ใช้ ยินดีต้อนรับสู่ <span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">PiviBrain! 🧠💜</span>
+              </h2>
+              <p class="text-xs md:text-sm text-slate-500 max-w-lg font-medium">
+                PiviBrain คือเครื่องมือชั้นยอดสำหรับบันทึกลิงก์ รูปภาพ วิดีโอ โน้ตความรู้ และจัดทำเช็คลิสต์งานย่อยแบบ Interactive สวยงามด้วยดีไซน์ Glassmorphic หมดปัญหาเรื่องการดองของไว้ในแชทหาไม่เจออีกต่อไป!
+              </p>
+            </div>
+
+            <!-- Right stats metrics & Category breakdown analytics (PROPOSED UPGRADE) -->
+            <div class="flex flex-col sm:flex-row gap-4 shrink-0 relative z-10">
+              <!-- Grid of primary metrics -->
+              <div class="grid grid-cols-3 gap-2 sm:w-80">
+                <!-- Stat Card 1 -->
+                <div class="bg-white/90 border border-white/60 p-3 rounded-xl text-center shadow-xs">
+                  <span class="block text-xl font-extrabold text-indigo-600 leading-none mb-1">
+                    {{ boards.filter(b => !b.archived && !b.deleted).length }}
+                  </span>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">บอร์ดทั้งหมด</span>
+                </div>
+                <!-- Stat Card 2 -->
+                <div class="bg-white/90 border border-white/60 p-3 rounded-xl text-center shadow-xs">
+                  <span class="block text-xl font-extrabold text-purple-600 leading-none mb-1">
+                    {{ totalItemsCount }}
+                  </span>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">ไอเทมเซฟไว้</span>
+                </div>
+                <!-- Stat Card 3 -->
+                <div class="bg-white/90 border border-white/60 p-3 rounded-xl text-center shadow-xs">
+                  <span class="block text-xl font-extrabold text-emerald-600 leading-none mb-1">
+                    {{ completedChecklistCount }}/{{ totalChecklistCount }}
+                  </span>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">งานย่อยสำเร็จ</span>
+                </div>
+              </div>
+
+              <!-- Storage & Category Breakdown Ring Visual (PROPOSED UPGRADE) -->
+              <div class="bg-white/90 border border-white/60 p-3 rounded-xl shadow-xs sm:w-48 flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">สถิติปริมาณจำลอง</span>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between items-center text-[9px] font-semibold text-slate-600">
+                    <span>พื้นที่เก็บข้อมูล</span>
+                    <span class="font-bold text-indigo-600">{{ (totalItemsCount * 0.12).toFixed(2) }} MB / 5.0 GB</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" :style="{ width: Math.min((totalItemsCount * 2.4), 100) + '%' }"></div>
+                  </div>
+                  <p class="text-[8px] text-slate-400 leading-tight">คำนวณจากความหนาแน่นและชนิดไฟล์ที่คุณบุ๊กมาร์กไว้ในระบบ</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </transition>
+
+        <!-- VIEW HEADER / CONTROL PANEL -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg md:text-xl font-bold text-slate-900 tracking-tight">
+                {{ currentViewTitle }}
+              </h2>
+              <span v-if="searchQuery" class="text-xs bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-full font-bold">
+                ผลการค้นหา: "{{ searchQuery }}"
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">
+              {{ currentViewSubtitle }}
+            </p>
+          </div>
+
+          <!-- Extra Tools (Sort / Mode toggle) -->
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <span class="text-xs text-slate-400 font-semibold mr-1">การจัดเรียง:</span>
+            <select v-model="sortBy" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white text-slate-600 focus:outline-none focus:border-indigo-500">
+              <option value="recent">อัปเดตล่าสุด</option>
+              <option value="alphabetical">ตามตัวอักษร ก-ฮ / A-Z</option>
+              <option value="items">ตามจำนวนไอเทม</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- RENDER SECTION 1: MY BOARDS / HOME (STANDARD GRID) -->
+        <div v-if="isBoardListView" class="space-y-6">
+          
+          <!-- Empty State (No Boards found) -->
+          <div v-if="filteredBoards.length === 0" class="glass-panel rounded-2xl p-12 text-center max-w-md mx-auto my-12 border border-slate-100">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">ไม่พบข้อมูลบอร์ด</h3>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto mb-5">
+              {{ searchQuery ? 'ลองเปลี่ยนคีย์เวิร์ดในการค้นหา หรือล้างคำค้นหาเพื่อแสดงบอร์ดทั้งหมด' : 'คุณยังไม่มีบอร์ดเก็บไอเดียเลย เริ่มต้นสร้างบอร์ดแรกของคุณเพื่อจัดเก็บข้อมูลกันดีกว่า!' }}
+            </p>
+            <button @click="openCreateBoardModal" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 shadow-sm transition-colors">
+              + สร้างบอร์ดแรกของคุณ
+            </button>
+          </div>
+
+          <!-- Grid of Boards -->
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- UNIVERSAL QUICK-SAVE CARD (Always shown as first card in Home layout for friction-less saving) -->
+            <div v-if="activeTab === 'home' && !searchQuery" 
+                 class="glass-panel border-2 border-dashed border-indigo-200 hover:border-indigo-400/80 rounded-2xl p-5 flex flex-col justify-between min-h-[380px] transition-all duration-300 relative group overflow-hidden">
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                  <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Universal Quick Save</h3>
+                </div>
+                <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
+                  วางลิงก์เว็บ รูปภาพ วิดีโอ หรือบันทึกด่วนเพื่อเซฟเก็บไว้ในบอร์ดของคุณได้ทันที!
+                </p>
+
+                <!-- Input Selection tabs -->
+                <div class="flex gap-1 bg-slate-100/70 p-1 rounded-lg">
+                  <button v-for="type in ['link', 'note', 'image']" :key="type"
+                          @click="quickSaveType = type"
+                          class="flex-1 py-1 text-[11px] font-bold rounded capitalize transition-all"
+                          :class="quickSaveType === type ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'">
+                    {{ type === 'link' ? 'ลิงก์ / เว็บ' : type === 'note' ? 'โน้ต' : 'รูปภาพ URL' }}
+                  </button>
+                </div>
+
+                <!-- Input area based on selected tab -->
+                <div class="space-y-2 mt-2">
+                  <div v-if="quickSaveType === 'link'">
+                    <input type="text" v-model="quickSaveData.link" placeholder="วางลิงก์ เช่น about:invalid#zPythonSafez" 
+                           class="w-full px-3 py-2 rounded-lg text-xs border border-slate-200 focus:outline-none focus:border-indigo-500 font-medium" />
+                  </div>
+                  <div v-if="quickSaveType === 'note'">
+                    <textarea v-model="quickSaveData.note" placeholder="เขียนบันทึกความจำสั้นๆ..." rows="3"
+                              class="w-full px-3 py-2 rounded-lg text-xs border border-slate-200 focus:outline-none focus:border-indigo-500 font-medium resize-none"></textarea>
+                  </div>
+                  <div v-if="quickSaveType === 'image'">
+                    <input type="text" v-model="quickSaveData.image" placeholder="วาง URL ของรูปภาพ เช่น https://..." 
+                           class="w-full px-3 py-2 rounded-lg text-xs border border-slate-200 focus:outline-none focus:border-indigo-500 font-medium" />
+                  </div>
+
+                  <!-- Select Destination Board -->
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1">เลือกบอร์ดปลายทาง</label>
+                    <select v-model="quickSaveData.boardId" class="w-full px-3 py-2 rounded-lg text-xs border border-slate-200 focus:outline-none focus:border-indigo-500 bg-white font-medium">
+                      <option v-for="board in boards.filter(b => !b.archived && !b.deleted)" :key="board.id" :value="board.id">
+                        {{ board.name }} ({{ board.category }})
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Universal Dropzone mock element -->
+              <div class="mt-4 p-4 rounded-xl border border-dashed border-indigo-100 bg-indigo-50/30 flex flex-col items-center justify-center text-center cursor-pointer transition-colors hover:bg-indigo-50"
+                   @dragover.prevent="onDragOver"
+                   @dragleave.prevent="onDragLeave"
+                   @drop.prevent="onDrop"
+                   :class="{'drag-over': isDragging}">
+                <svg class="w-5 h-5 text-indigo-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <span class="text-[10px] font-bold text-indigo-900 leading-tight">ลากรูปภาพหรือคัดลอกไฟล์มาวางตรงนี้</span>
+                <span class="text-[9px] text-slate-400 mt-0.5">ระบบจะสแกนและบันทึกด่วนลงบอร์ด</span>
+              </div>
+
+              <!-- Save button -->
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <button @click="triggerQuickSave" 
+                        class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                  </svg>
+                  <span>เซฟลงบอร์ด</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- BOARD CARD (REALISTIC DATA) -->
+            <article v-for="board in filteredBoards" :key="board.id" 
+                     class="glass-panel glass-panel-hover rounded-2xl flex flex-col min-h-[380px] overflow-hidden group border border-slate-100">
+              
+              <!-- Card Header Cover Image / Collage -->
+              <div class="h-32 w-full relative overflow-hidden shrink-0">
+                <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105" :class="board.coverClass">
+                  <img v-if="board.coverImage" :src="board.coverImage" alt="Board Cover" class="w-full h-full object-cover opacity-90 mix-blend-multiply" />
+                </div>
+                <!-- Glass tint layer -->
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent"></div>
+                
+                <!-- Category badge & Icons -->
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm" :class="getCategoryBadgeClass(board.category)">
+                    {{ board.category }}
+                  </span>
+                </div>
+
+                <!-- Right Board Actions Dropdown -->
+                <div class="absolute top-3 right-3 flex items-center gap-1">
+                  <!-- Archive Button -->
+                  <button v-if="!board.archived && !board.deleted" @click="archiveBoard(board.id)" title="ย้ายเข้าจดหมายเหตุ"
+                          class="p-1.5 rounded-lg bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-indigo-600 shadow-sm transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                  </button>
+                  <!-- Restore from Archive -->
+                  <button v-if="board.archived && !board.deleted" @click="restoreBoard(board.id)" title="ดึงกลับหน้าหลัก"
+                          class="p-1.5 rounded-lg bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-emerald-600 shadow-sm transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                    </svg>
+                  </button>
+                  <!-- Delete / Trash Board Button -->
+                  <button @click="deleteBoard(board.id)" :title="board.deleted ? 'ลบถาวร' : 'ย้ายไปถังขยะ'"
+                          class="p-1.5 rounded-lg bg-white/20 backdrop-blur-md text-white hover:bg-rose-600 hover:text-white shadow-sm transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Board title on top of cover (White typography) -->
+                <div class="absolute bottom-3 left-4 right-4">
+                  <h3 class="text-sm font-bold text-white tracking-tight line-clamp-1 drop-shadow-md">
+                    {{ board.name }}
+                  </h3>
+                </div>
+              </div>
+
+              <!-- Card Content Area -->
+              <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+                
+                <!-- Quick stats inside Board -->
+                <div class="flex items-center gap-3 text-xs text-slate-500 font-semibold border-b border-slate-50 pb-2">
+                  <div class="flex items-center gap-1" title="รูปภาพ">
+                    <span class="text-slate-400">🖼️</span>
+                    <span>{{ board.items.filter(i => i.type === 'image').length }}</span>
+                  </div>
+                  <div class="flex items-center gap-1" title="ลิงก์">
+                    <span class="text-slate-400">🔗</span>
+                    <span>{{ board.items.filter(i => i.type === 'link').length }}</span>
+                  </div>
+                  <div class="flex items-center gap-1" title="ไฟล์">
+                    <span class="text-slate-400">📁</span>
+                    <span>{{ board.items.filter(i => i.type === 'file').length }}</span>
+                  </div>
+                  <div class="flex items-center gap-1" title="โน้ต">
+                    <span class="text-slate-400">📝</span>
+                    <span>{{ board.items.filter(i => i.type === 'note').length }}</span>
+                  </div>
+                </div>
+
+                <!-- Interactive Checklist Section -->
+                <div class="flex-1 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">เช็คลิสต์งานย่อย</span>
+                    <span class="text-[10px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+                      {{ getBoardCheckedCount(board) }}/{{ board.checklist.length }}
+                    </span>
+                  </div>
+
+                  <div class="space-y-1.5 max-h-[110px] overflow-y-auto pr-1">
+                    <div v-for="task in board.checklist" :key="task.id" 
+                         class="flex items-start gap-2.5 p-2 rounded-lg bg-slate-50/50 hover:bg-slate-100/50 transition-colors">
+                      <input type="checkbox" 
+                             :id="'task-' + task.id"
+                             v-model="task.completed"
+                             @change="saveToLocalStorage"
+                             class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5 cursor-pointer accent-indigo-600" />
+                      <div class="flex-1 min-w-0">
+                        <label :for="'task-' + task.id" 
+                               class="text-xs text-slate-600 select-none cursor-pointer leading-tight block"
+                               :class="{'line-through text-slate-400': task.completed}">
+                          {{ task.text }}
+                        </label>
+                        <!-- Dynamic Priorities tag (UPGRADE) -->
+                        <span class="inline-block text-[8px] font-bold px-1.5 py-0.2 rounded-full mt-1 shrink-0"
+                              :class="task.priority === 'high' ? 'bg-rose-50 text-rose-600' : task.priority === 'medium' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'">
+                          {{ task.priority === 'high' ? 'High 🔴' : task.priority === 'medium' ? 'Medium 🟡' : 'Low 🟢' }}
+                        </span>
+                      </div>
+                    </div>
+                    <!-- Empty Tasks -->
+                    <div v-if="board.checklist.length === 0" class="text-center py-3 text-[11px] text-slate-400 italic">
+                      ไม่มีเช็คลิสต์ในบอร์ดนี้
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Board Progress Bar (Dynamic) -->
+                <div class="space-y-1 pt-1">
+                  <div class="flex justify-between items-center text-[10px] font-bold text-slate-400">
+                    <span>ความสำเร็จ</span>
+                    <span class="text-indigo-600 font-extrabold">{{ getBoardProgress(board) }}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-1.5 rounded-full transition-all duration-300" 
+                         :style="{ width: getBoardProgress(board) + '%' }"></div>
+                  </div>
+                </div>
+
+                <!-- Card Action Footer Buttons -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button @click="openBoardDetail(board)" 
+                          class="flex-1 py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl transition-all text-center flex items-center justify-center gap-1">
+                    <span>เปิดบอร์ด</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </button>
+                  <button @click="openAddItemToBoard(board)" title="เพิ่มไอเทมใหม่ลงบอร์ดนี้"
+                          class="py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-indigo-600 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1 border border-slate-200/50">
+                    <span>+ เพิ่มไอเทม</span>
+                  </button>
+                </div>
+
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- RENDER SECTION 2: SPECIFIC CATEGORY FILTER VIEW (IMAGES, LINKS, FILES, NOTES, TASKS) -->
+        <div v-else class="space-y-6">
+          
+          <!-- Filtered Items List / Visual Grid -->
+          <div v-if="filteredItems.length === 0" class="glass-panel rounded-2xl p-12 text-center max-w-md mx-auto my-12 border border-slate-100">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">ไม่พบไอเทมประเภทนี้</h3>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto mb-4">
+              บอร์ดต่างๆ ของคุณยังไม่มีการเก็บไอเทมประเภทนีเลย คุณสามารถเพิ่มไอเทมด่วนได้ผ่านการ์ด Universal Quick Save หรือสร้างในแต่ละบอร์ด
+            </p>
+          </div>
+
+          <!-- Beautiful visual grid for individual items -->
+          <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div v-for="item in filteredItems" :key="item.id" 
+                 class="glass-panel hover:shadow-md border border-slate-100 rounded-xl overflow-hidden p-4 flex flex-col justify-between space-y-3 cursor-pointer transition-all hover:-translate-y-1"
+                 @click="viewItemDetails(item)">
+              
+              <!-- Card Top -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <!-- Type Badge with Emoticon -->
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 flex items-center gap-1">
+                    <span v-if="item.type === 'link'">🔗 Link</span>
+                    <span v-else-if="item.type === 'image'">🖼️ Image</span>
+                    <span v-else-if="item.type === 'file'">📁 File</span>
+                    <span v-else-if="item.type === 'note'">📝 Note</span>
+                    <span v-else-if="item.type === 'video'">🎥 Video</span>
+                    <span v-else>💡 Item</span>
+                  </span>
+                  <!-- Parent Board Badge -->
+                  <span class="text-[9px] text-slate-400 font-bold truncate max-w-[120px]" :title="'อยู่ในบอร์ด: ' + item.boardName">
+                    📁 {{ item.boardName }}
+                  </span>
+                </div>
+
+                <!-- Preview based on type -->
+                <div v-if="item.type === 'image' && item.content" class="w-full h-32 rounded-lg overflow-hidden bg-slate-50 mb-2">
+                  <img :src="item.content" alt="Image Preview" class="w-full h-full object-cover" />
+                </div>
+
+                <h4 class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug mb-1">
+                  {{ item.title }}
+                </h4>
+                
+                <p class="text-[11px] text-slate-500 line-clamp-3 leading-relaxed">
+                  {{ item.type === 'image' ? 'ลิงก์รูปภาพบันทึกเรียบร้อย' : item.content }}
+                </p>
+              </div>
+
+              <!-- Card Bottom -->
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-semibold">
+                <span>{{ item.dateAdded }}</span>
+                <span class="text-indigo-600 hover:underline">ดูข้อมูล &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <!-- 1. MODAL: CREATE NEW BOARD -->
+    <transition name="modal">
+      <div v-if="showNewBoardModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="showNewBoardModal = false"></div>
+        <!-- Modal content -->
+        <div class="bg-white/95 rounded-2xl w-full max-w-lg shadow-2xl relative z-10 overflow-hidden border border-slate-100 flex flex-col max-h-[90vh]">
+          
+          <!-- Header -->
+          <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex justify-between items-center">
+            <div>
+              <h3 class="text-base font-extrabold text-indigo-950">สร้างบอร์ดข้อมูลใหม่</h3>
+              <p class="text-[11px] text-slate-500">สร้างบอร์ดสำหรับการจัดหมวดหมู่ชุดไอเดียของคุณ</p>
+            </div>
+            <button @click="showNewBoardModal = false" class="text-slate-400 hover:text-slate-600 transition-colors">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Body Form (Scrollable) -->
+          <div class="p-6 overflow-y-auto space-y-4 flex-1">
+            
+            <!-- Board Name -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">ชื่อบอร์ด <span class="text-rose-500">*</span></label>
+              <input type="text" v-model="newBoardForm.name" placeholder="เช่น ทริปเที่ยวเกียวโต, คู่มือเตรียมสัมภาษณ์งาน" 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 font-medium" />
+            </div>
+
+            <!-- Category -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">หมวดหมู่ / หมวดบอร์ด</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button v-for="cat in standardCategories" :key="cat"
+                        @click="newBoardForm.category = cat"
+                        class="px-3 py-2 rounded-lg text-xs font-bold border transition-all text-center"
+                        :class="newBoardForm.category === cat ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'">
+                  {{ cat }}
+                </button>
+              </div>
+              <input type="text" v-model="newBoardForm.category" placeholder="หรือพิมพ์หมวดหมู่เอง..." 
+                     class="w-full px-4 py-2.5 mt-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 font-medium" />
+            </div>
+
+            <!-- Cover design choice -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">ดีไซน์ภาพปกบอร์ด</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button v-for="style in boardCoverStyles" :key="style.class"
+                        @click="newBoardForm.coverClass = style.class"
+                        class="h-14 rounded-lg flex items-center justify-center text-xs font-extrabold text-white transition-all shadow-xs"
+                        :class="[style.class, newBoardForm.coverClass === style.class ? 'ring-4 ring-indigo-500 ring-offset-2' : '']">
+                  {{ style.name }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Cover Image URL (Optional) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">หรือระบุ URL รูปภาพปกปกที่ต้องการ (ทางเลือก)</label>
+              <input type="text" v-model="newBoardForm.coverImage" placeholder="เช่น https://images.unsplash.com/photo-..." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 font-medium" />
+            </div>
+
+            <!-- Checklist Items Initiator with Priorities selection (UPGRADE) -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-xs font-bold text-slate-700">เพิ่มเช็คลิสต์งานย่อยเริ่มต้น</label>
+                <button @click="addNewChecklistItemToForm" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold">+ เพิ่มช้อยส์</button>
+              </div>
+              <div class="space-y-2">
+                <div v-for="(task, index) in newBoardForm.checklist" :key="index" class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <input type="text" v-model="task.text" placeholder="ระบุชื่องานย่อย..." 
+                         class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 font-medium" />
+                  <div class="flex items-center gap-2">
+                    <!-- Priority selection -->
+                    <select v-model="task.priority" class="px-2 py-1.5 rounded-lg border border-slate-200 text-[10px] font-bold bg-white focus:outline-none">
+                      <option value="high">High 🔴</option>
+                      <option value="medium">Medium 🟡</option>
+                      <option value="low">Low 🟢</option>
+                    </select>
+                    <button @click="removeChecklistItemFromForm(index)" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg transition-colors">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button @click="showNewBoardModal = false" class="px-4 py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-bold transition-colors">
+              ยกเลิก
+            </button>
+            <button @click="createNewBoard" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-500/10 transition-all">
+              ตกลง สร้างบอร์ด
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </transition>
+
+    <!-- 2. MODAL: BOARD DETAIL VIEW & ADD ITEM -->
+    <transition name="modal">
+      <div v-if="selectedBoard" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="selectedBoard = null"></div>
+        <!-- Modal content -->
+        <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl relative z-10 overflow-hidden border border-slate-100 flex flex-col h-[85vh]">
+          
+          <!-- Board Header inside Detail -->
+          <div class="h-40 w-full relative overflow-hidden shrink-0" :class="selectedBoard.coverClass">
+            <img v-if="selectedBoard.coverImage" :src="selectedBoard.coverImage" alt="Cover" class="w-full h-full object-cover opacity-90 mix-blend-multiply" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"></div>
+            
+            <button @click="selectedBoard = null" class="absolute top-4 right-4 p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+
+            <!-- Board information inside Cover overlay -->
+            <div class="absolute bottom-4 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm bg-white text-indigo-700 mb-1 inline-block">
+                  {{ selectedBoard.category }}
+                </span>
+                <h3 class="text-lg md:text-xl font-black text-white drop-shadow-md">
+                  {{ selectedBoard.name }}
+                </h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <button @click="openAddItemToBoard(selectedBoard)" 
+                        class="px-4 py-2 bg-white text-indigo-600 hover:bg-indigo-50 font-bold text-xs rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                  </svg>
+                  <span>เพิ่มไอเทมลงบอร์ด</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body split panel (Items List & Interactive Checklist) -->
+          <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+            
+            <!-- Left Panel: Stored Items Inside Board -->
+            <div class="flex-1 p-6 overflow-y-auto space-y-4 border-r border-slate-100">
+              <div class="flex items-center justify-between border-b border-slate-50 pb-2">
+                <h4 class="text-sm font-bold text-slate-800">ไอเทมที่เซฟเก็บไว้ในบอร์ด ({{ selectedBoard.items.length }})</h4>
+                <span class="text-[10px] text-slate-400 font-medium">รวมลิงก์ โน้ต และรูปภาพ</span>
+              </div>
+
+              <!-- Items list inside Board detail -->
+              <div v-if="selectedBoard.items.length === 0" class="text-center py-12">
+                <div class="w-12 h-12 rounded-full bg-slate-50 text-slate-300 flex items-center justify-center mx-auto mb-3">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <p class="text-xs text-slate-400 font-medium">ยังไม่มีข้อมูลไอเทมถูกจัดเก็บในบอร์ดนี้</p>
+                <button @click="openAddItemToBoard(selectedBoard)" class="mt-2 text-xs text-indigo-600 font-bold hover:underline">คลิกเพื่อเพิ่มไอเทมแรก &rarr;</button>
+              </div>
+
+              <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div v-for="item in selectedBoard.items" :key="item.id" 
+                     class="p-3.5 rounded-xl border border-slate-100 hover:border-indigo-100 bg-slate-50/50 hover:bg-white transition-all shadow-xs cursor-pointer group flex flex-col justify-between"
+                     @click="viewItemDetails(item)">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[9px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                        {{ item.type }}
+                      </span>
+                      <!-- Remove item button -->
+                      <button @click.stop="removeItemFromBoard(selectedBoard.id, item.id)" title="ลบไอเทมนี้"
+                              class="text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-rose-50 rounded">
+                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <div v-if="item.type === 'image'" class="w-full h-24 rounded-lg overflow-hidden mb-2 bg-slate-100">
+                      <img :src="item.content" alt="Thumbnail" class="w-full h-full object-cover" />
+                    </div>
+
+                    <h5 class="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                      {{ item.title }}
+                    </h5>
+                    <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
+                      {{ item.content }}
+                    </p>
+                  </div>
+
+                  <span class="text-[9px] text-slate-400 font-semibold mt-2.5 block text-right">{{ item.dateAdded }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Checklist / Tasks inside Board -->
+            <div class="w-full md:w-80 p-6 bg-slate-50/50 flex flex-col justify-between overflow-y-auto">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h4 class="text-sm font-bold text-indigo-950">เช็คลิสต์ประจำบอร์ด</h4>
+                  <span class="text-[10px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+                    {{ getBoardCheckedCount(selectedBoard) }}/{{ selectedBoard.checklist.length }}
+                  </span>
+                </div>
+
+                <!-- Input to add task to board with priority option (UPGRADE) -->
+                <div class="space-y-2 bg-white p-2.5 rounded-xl border border-slate-100">
+                  <input type="text" v-model="newTaskText" placeholder="พิมพ์รายการงานย่อยใหม่..." @keyup.enter="addTaskToBoard(selectedBoard)"
+                         class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 font-medium bg-slate-50" />
+                  <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-1">
+                      <span class="text-[9px] text-slate-400 font-bold">ระดับความสำคัญ:</span>
+                      <select v-model="newTaskPriority" class="px-2 py-0.5 rounded border border-slate-200 text-[9px] font-bold bg-white focus:outline-none">
+                        <option value="high">High 🔴</option>
+                        <option value="medium">Medium 🟡</option>
+                        <option value="low">Low 🟢</option>
+                      </select>
+                    </div>
+                    <button @click="addTaskToBoard(selectedBoard)" 
+                            class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all shrink-0">
+                      เพิ่มงาน
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Task List Items -->
+                <div class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  <div v-for="task in selectedBoard.checklist" :key="task.id" 
+                       class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white border border-slate-100 hover:border-indigo-100 transition-colors group">
+                    <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                      <input type="checkbox" 
+                             :id="'modal-task-' + task.id"
+                             v-model="task.completed"
+                             @change="saveToLocalStorage"
+                             class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5 cursor-pointer accent-indigo-600" />
+                      <div class="flex-1 min-w-0">
+                        <label :for="'modal-task-' + task.id" 
+                               class="text-xs text-slate-600 select-none cursor-pointer leading-tight block"
+                               :class="{'line-through text-slate-400': task.completed}">
+                          {{ task.text }}
+                        </label>
+                        <!-- Dynamic priority tag -->
+                        <span class="inline-block text-[8px] font-bold px-1.5 py-0.2 rounded-full mt-1 shrink-0"
+                              :class="task.priority === 'high' ? 'bg-rose-50 text-rose-600' : task.priority === 'medium' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'">
+                          {{ task.priority === 'high' ? 'High 🔴' : task.priority === 'medium' ? 'Medium 🟡' : 'Low 🟢' }}
+                        </span>
+                      </div>
+                    </div>
+                    <!-- Delete task item -->
+                    <button @click="deleteTaskFromBoard(selectedBoard.id, task.id)" 
+                            class="text-slate-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all p-1 hover:bg-rose-50 rounded">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div v-if="selectedBoard.checklist.length === 0" class="text-center py-6 text-xs text-slate-400 italic">
+                    ไม่มีเช็คลิสต์ในขณะนี้
+                  </div>
+                </div>
+              </div>
+
+              <!-- Board Progress summary inside Sidebar -->
+              <div class="mt-6 pt-4 border-t border-slate-200/60 space-y-2">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                  <span>ความสำเร็จโดยรวม</span>
+                  <span class="text-indigo-600 font-extrabold">{{ getBoardProgress(selectedBoard) }}%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full transition-all duration-300" 
+                       :style="{ width: getBoardProgress(selectedBoard) + '%' }"></div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </transition>
+
+    <!-- 3. MODAL: ADD NEW ITEM TO A BOARD -->
+    <transition name="modal">
+      <div v-if="showNewItemModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="showNewItemModal = false"></div>
+        <!-- Modal content -->
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl relative z-10 overflow-hidden border border-slate-100 flex flex-col">
+          
+          <!-- Header -->
+          <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex justify-between items-center">
+            <div>
+              <h3 class="text-base font-extrabold text-indigo-950">เพิ่มไอเทมใหม่</h3>
+              <p class="text-[11px] text-slate-500" v-if="activeBoardForNewItem">บอร์ดเป้าหมาย: {{ activeBoardForNewItem.name }}</p>
+            </div>
+            <button @click="showNewItemModal = false" class="text-slate-400 hover:text-slate-600 transition-colors">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Form Body -->
+          <div class="p-6 space-y-4">
+            <!-- Selector of Board if not pre-selected -->
+            <div v-if="!activeBoardForNewItem">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">เลือกบอร์ดเป้าหมาย <span class="text-rose-500">*</span></label>
+              <select v-model="newItemForm.boardId" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 bg-white font-medium">
+                <option v-for="b in boards.filter(x => !x.archived && !x.deleted)" :key="b.id" :value="b.id">
+                  {{ b.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Item Type Selector with Icon Tabs -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">ประเภทของไอเทม</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button v-for="type in ['link', 'image', 'file', 'note', 'video']" :key="type"
+                        @click="newItemForm.type = type"
+                        class="px-2 py-2 rounded-lg text-xs font-bold border transition-all text-center capitalize"
+                        :class="newItemForm.type === type ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'">
+                  <span v-if="type === 'link'">🔗 ลิงก์</span>
+                  <span v-else-if="type === 'image'">🖼️ รูปภาพ</span>
+                  <span v-else-if="type === 'file'">📁 ไฟล์</span>
+                  <span v-else-if="type === 'note'">📝 โน้ต</span>
+                  <span v-else-if="type === 'video'">🎥 วิดีโอ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Item Title -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">ชื่อไอเทม / หัวข้อสรุป <span class="text-rose-500">*</span></label>
+              <input type="text" v-model="newItemForm.title" placeholder="เช่น เว็บดีไซน์สุดหรู, สรุปประชุม 20 ต.ค." 
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 font-medium" />
+            </div>
+
+            <!-- Item Content based on Type -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                <span v-if="newItemForm.type === 'link' || newItemForm.type === 'video'">ลิ้งค์ URL เป้าหมาย</span>
+                <span v-else-if="newItemForm.type === 'image'">ลิ้งค์ URL ของรูปภาพ</span>
+                <span v-else-if="newItemForm.type === 'file'">ข้อมูลไฟล์จำลอง (เช่น ขนาดไฟล์, นามสกุล)</span>
+                <span v-else>รายละเอียดข้อความบันทึกย่อ</span>
+              </label>
+              
+              <textarea v-if="newItemForm.type === 'note'" v-model="newItemForm.content" placeholder="พิมพ์บันทึกข้อความของคุณยาวๆ ที่นี่..." rows="4"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 font-medium resize-none"></textarea>
+              <input v-else type="text" v-model="newItemForm.content" :placeholder="getItemContentPlaceholder(newItemForm.type)"
+                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 font-medium" />
+            </div>
+
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button @click="showNewItemModal = false" class="px-4 py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-bold transition-colors">
+              ยกเลิก
+            </button>
+            <button @click="addNewItem" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-500/10 transition-all">
+              บันทึกไอเทม
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </transition>
+
+    <!-- 4. MODAL: ITEM VIEW DETAIL / DIALOG -->
+    <transition name="modal">
+      <div v-if="selectedItem" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="selectedItem = null"></div>
+        <!-- Modal content -->
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl relative z-10 overflow-hidden border border-slate-100 flex flex-col">
+          
+          <!-- Header and actions -->
+          <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex justify-between items-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+              <span>ประเภท: {{ selectedItem.type.toUpperCase() }}</span>
+            </span>
+            <button @click="selectedItem = null" class="text-slate-400 hover:text-slate-600 transition-colors">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Image render on top if Image type -->
+          <div v-if="selectedItem.type === 'image' && selectedItem.content" class="w-full h-56 bg-slate-100 overflow-hidden relative">
+            <img :src="selectedItem.content" alt="Large view" class="w-full h-full object-cover" />
+          </div>
+
+          <!-- Video mock placeholder/iframe if Youtube-ish -->
+          <div v-if="selectedItem.type === 'video' && selectedItem.content" class="w-full h-56 bg-slate-900 flex items-center justify-center text-white p-4 text-center">
+            <div class="space-y-2">
+              <svg class="w-12 h-12 text-rose-500 mx-auto" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.163a3.003 3.003 0 00-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.517 0-9.388.508a3.003 3.003 0 00-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 002.11 2.11c1.871.507 9.388.507 9.388.507s7.517 0 9.388-.507a3.003 3.003 0 002.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+              <p class="text-xs font-bold">จำลองการเล่นวิดีโอจากลิงก์</p>
+              <p class="text-[10px] text-slate-400 truncate max-w-sm">{{ selectedItem.content }}</p>
+            </div>
+          </div>
+
+          <!-- Content Details -->
+          <div class="p-6 space-y-4">
+            <div>
+              <h4 class="text-base font-extrabold text-indigo-950 mb-1 leading-snug">{{ selectedItem.title }}</h4>
+              <p class="text-[10px] text-slate-400 font-bold">บันทึกเมื่อ: {{ selectedItem.dateAdded }} | บอร์ด: {{ selectedItem.boardName }}</p>
+            </div>
+
+            <!-- Content preview -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 max-h-48 overflow-y-auto">
+              <span class="text-xs text-slate-400 block font-bold mb-1">ข้อมูลในระบบ:</span>
+              <p class="text-xs text-slate-700 font-medium whitespace-pre-wrap leading-relaxed">{{ selectedItem.content }}</p>
+            </div>
+
+            <!-- Link navigation action -->
+            <div v-if="selectedItem.type === 'link' || selectedItem.type === 'video'" class="pt-2">
+              <a :href="selectedItem.content" target="_blank" rel="noopener noreferrer"
+                 class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold text-center block shadow-sm shadow-indigo-500/10">
+                เปิดลิงก์ไปยังภายนอก &nearr;
+              </a>
+            </div>
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+            <button @click="selectedItem = null" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold">
+              ปิดหน้าต่าง
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </transition>
+
+  </div>
+
+  <script>
+    const { createApp, ref, computed, onMounted, watch } = Vue;
+
+    createApp({
+      setup() {
+        
+        // --- DATA STATE ---
+        const isMobileMenuOpen = ref(false);
+        const activeTab = ref('home'); // 'home', 'boards', 'archive', 'trash' or 'filter-link', 'filter-image', etc.
+        const searchQuery = ref('');
+        const sortBy = ref('recent'); // 'recent', 'alphabetical', 'items'
+        
+        // Toast notification system
+        const toasts = ref([]);
+        const toastIdCounter = ref(0);
+        
+        // Modals state
+        const showNewBoardModal = ref(false);
+        const showNewItemModal = ref(false);
+        const activeBoardForNewItem = ref(null);
+        const selectedBoard = ref(null);
+        const selectedItem = ref(null);
+
+        // Drag & Drop visual active state
+        const isDragging = ref(false);
+
+        // Standard inputs
+        const newTaskText = ref('');
+        const newTaskPriority = ref('medium');
+        const quickSaveType = ref('link');
+        const quickSaveData = ref({
+          link: '',
+          note: '',
+          image: '',
+          boardId: ''
+        });
+
+        // Templates & constants
+        const standardCategories = ['Work Project', 'Study & Learn', 'Travel Bucket List', 'Ideas & Inspiration', 'Home & Recipes'];
+        const boardCoverStyles = [
+          { name: '💜 Lavender', class: 'bg-gradient-purple-pink' },
+          { name: '💙 Blue Ocean', class: 'bg-gradient-blue-indigo' },
+          { name: '💚 Emerald Garden', class: 'bg-gradient-emerald-teal' },
+          { name: '💛 Rose Sunset', class: 'bg-gradient-amber-rose' },
+          { name: '🔮 Cosmic Cyber', class: 'bg-gradient-lavender-cyan' },
+          { name: '🍊 Neon Orange', class: 'bg-gradient-sunset' }
+        ];
+
+        // Primary Menu Navigation Schema
+        const menus = [
+          { id: 'home', title: 'หน้าแรก', icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>' },
+          { id: 'boards', title: 'บอร์ดทั้งหมดของฉัน', icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>' },
+          { id: 'archive', title: 'จดหมายเหตุ (Archive)', icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>' },
+          { id: 'trash', title: 'ถังขยะ (Trash)', icon: '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' }
+        ];
+
+        // Quick Filters Schema
+        const typeFilters = [
+          { id: 'filter-all', type: 'all', title: 'ไอเทมทั้งหมด', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>' },
+          { id: 'filter-image', type: 'image', title: 'รูปภาพ (Images)', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>' },
+          { id: 'filter-video', type: 'video', title: 'วิดีโอ (Videos)', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>' },
+          { id: 'filter-file', type: 'file', title: 'ไฟล์เอกสาร (Files)', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>' },
+          { id: 'filter-link', type: 'link', title: 'ลิงก์เว็บไซต์ (Links)', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>' },
+          { id: 'filter-note', type: 'note', title: 'โน้ตย่อ (Notes)', icon: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' }
+        ];
+
+        // Primary Reactive Storage Object
+        const boards = ref([]);
+
+        // New Form schemas
+        const newBoardForm = ref({
+          name: '',
+          category: 'Work Project',
+          coverClass: 'bg-gradient-purple-pink',
+          coverImage: '',
+          checklist: [
+            { id: 1, text: 'เพิ่มลิงก์ข้อมูลสำคัญ', completed: false, priority: 'medium' },
+            { id: 2, text: 'จดบันทึกด่วนกันลืม', completed: false, priority: 'high' }
+          ]
+        });
+
+        const newItemForm = ref({
+          boardId: '',
+          type: 'link',
+          title: '',
+          content: ''
+        });
+
+        // --- REALISTIC INITIAL MOCK DATA ---
+        const defaultMockData = [
+          {
+            id: 'b1',
+            name: 'โปรเจกต์พัฒนาแอป PiviBrain (Second Brain) 🧠',
+            category: 'Work Project',
+            coverClass: 'bg-gradient-purple-pink',
+            coverImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+            archived: false,
+            deleted: false,
+            dateUpdated: '2023-11-20',
+            items: [
+              { id: 'i1_1', type: 'link', title: 'GitHub Repository - PiviBrain Core', content: 'https://github.com/chanitvara/PiviBrain.git', dateAdded: '2023-11-18' },
+              { id: 'i1_2', type: 'note', title: 'ฟอนต์และชุดสีที่กำหนดไว้', content: 'กำหนดใช้ Noto Sans Thai คู่กับ Inter \nโทนสีม่วง-ลาเวนเดอร์หลักคือ #7C3AED / #EDE9FE เพื่อความโมเดิร์นและ Glassmorphism', dateAdded: '2023-11-19' },
+              { id: 'i1_3', type: 'image', title: 'ตัวอย่างดีไซน์สไตล์ Glassmorphic UI จาก Pinterest', content: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80', dateAdded: '2023-11-19' },
+              { id: 'i1_4', type: 'file', title: 'โครงสร้างเอกสารข้อกำหนดความต้องการระบบ SRS_Draft_v2.pdf', content: 'PDF Document | Size: 2.4 MB | Click to simulate download', dateAdded: '2023-11-20' }
+            ],
+            checklist: [
+              { id: 't1_1', text: 'ออกแบบสถาปัตยกรรมจัดเก็บข้อมูลใน LocalStorage', completed: true, priority: 'high' },
+              { id: 't1_2', text: 'ร่างหน้าแรก UI/UX คอนเซปต์ Glassmorphic Lavender', completed: true, priority: 'medium' },
+              { id: 't1_3', text: 'ทำระบบ Real-time Global Search และ Ctrl + K', completed: false, priority: 'high' },
+              { id: 't1_4', text: 'พัฒนาระบบ Universal Quick Save ด้วย Drag and Drop', completed: false, priority: 'low' }
+            ]
+          },
+          {
+            id: 'b2',
+            name: 'รวมคอร์สเรียน Fullstack Web Dev 💻',
+            category: 'Study & Learn',
+            coverClass: 'bg-gradient-blue-indigo',
+            coverImage: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80',
+            archived: false,
+            deleted: false,
+            dateUpdated: '2023-11-15',
+            items: [
+              { id: 'i2_1', type: 'link', title: 'React.js & Tailwind CSS Crash Course สำหรับผู้เริ่มต้น', content: 'about:invalid#zPythonSafez', dateAdded: '2023-11-14' },
+              { id: 'i2_2', type: 'note', title: 'คีย์เวิร์ดเทคนิคที่ต้องจำและศึกษาเพิ่ม', content: '1. Hydration คือกระบวนการใส่ Event Listeners ให้หน้าเว็บที่ส่งมาจาก Server \n2. Idempotency คอนเซปต์การทำงานของ API ที่ส่งซ้ำกี่ครั้งก็ได้ผลเหมือนเดิม', dateAdded: '2023-11-15' }
+            ],
+            checklist: [
+              { id: 't2_1', text: 'เรียนจบตอนที่ 1: การติดตั้ง Node, Yarn และ Vite', completed: true, priority: 'high' },
+              { id: 't2_2', text: 'ส่งงานทำแบบฝึกหัดเรื่อง State and Props ใน React', completed: false, priority: 'medium' },
+              { id: 't2_3', text: 'เริ่มบทเรียน Advanced API Integration และ Axios', completed: false, priority: 'low' }
+            ]
+          },
+          {
+            id: 'b3',
+            name: 'แผนทริปท่องเที่ยวญี่ปุ่นปีหน้า (เกียวโต-โอซาก้า) 🌸',
+            category: 'Travel Bucket List',
+            coverClass: 'bg-gradient-amber-rose',
+            coverImage: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&q=80',
+            archived: false,
+            deleted: false,
+            dateUpdated: '2023-11-10',
+            items: [
+              { id: 'i3_1', type: 'image', title: 'วัดน้ำใสเกียวโตช่วงใบไม้เปลี่ยนสีสุดโรแมนติก', content: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&q=80', dateAdded: '2023-11-09' },
+              { id: 'i3_2', type: 'link', title: 'พิกัดแผนที่ร้านทาโกะยากิเจ้าเด็ด ย่านโดทงโบริ โอซาก้า', content: 'about:invalid#zPythonSafez', dateAdded: '2023-11-10' },
+              { id: 'i3_3', type: 'note', title: 'โรงแรมที่เล็งไว้สำหรับการจองล่วงหน้า', content: 'APA Hotel Namba-Ekimae เดินจากสถานีเพียง 5 นาที คืนละประมาณ 2,500 บาท สะดวกมากเวลาลากกระเป๋าเดินทาง', dateAdded: '2023-11-10' }
+            ],
+            checklist: [
+              { id: 't3_1', text: 'ลิสต์พิกัดที่กินที่เที่ยวสำคัญที่ห้ามพลาดลงบอร์ด', completed: true, priority: 'medium' },
+              { id: 't3_2', text: 'เปรียบเทียบราคาตั๋วเครื่องบินและซื้อตั๋วช่วงใบไม้แดง', completed: false, priority: 'high' },
+              { id: 't3_3', text: 'เขียนตารางแผนเที่ยวสรุปรายชั่วโมงฉบับสมบูรณ์', completed: false, priority: 'low' }
+            ]
+          },
+          {
+            id: 'b4',
+            name: 'รวมไอเดียออกแบบ UI/UX สวยสไตล์นีออน 🔮',
+            category: 'Ideas & Inspiration',
+            coverClass: 'bg-gradient-lavender-cyan',
+            coverImage: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&q=80',
+            archived: false,
+            deleted: false,
+            dateUpdated: '2023-11-05',
+            items: [
+              { id: 'i4_1', type: 'image', title: 'เรฟโครงเลย์เอาต์หน้าแดชบอร์ดล้ำสมัย', content: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&q=80', dateAdded: '2023-11-03' },
+              { id: 'i4_2', type: 'link', title: 'ผลงานสุดคูลบน Dribbble คอนเซปต์ Glassmorphic Widgets', content: 'about:invalid#zPythonSafez', dateAdded: '2023-11-05' }
+            ],
+            checklist: [
+              { id: 't4_1', text: 'ร่างแบบภาพปกของแอปใหม่สไตล์สีนีออนพาสเทล', completed: false, priority: 'low' },
+              { id: 't4_2', text: 'ค้นหาชุดคู่สีตัดกัน (Contrast Matching) เพื่อมาแมตช์สีม่วง', completed: false, priority: 'medium' }
+            ]
+          },
+          {
+            id: 'b5',
+            name: 'สูตรเด็ดเคล็ดลับอาหารทำกินเองง่ายๆ 🍳',
+            category: 'Home & Recipes',
+            coverClass: 'bg-gradient-emerald-teal',
+            coverImage: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80',
+            archived: false,
+            deleted: false,
+            dateUpdated: '2023-11-02',
+            items: [
+              { id: 'i5_1', type: 'link', title: 'ยูทูปสูตรราเมงข้อสอบแฮนด์เมดเคี่ยวน้ำซุปกระดูกหมู', content: 'about:invalid#zPythonSafez', dateAdded: '2023-11-01' },
+              { id: 'i5_2', type: 'note', title: 'สูตรน้ำมันกระเทียมเจียวดำ (Mayu oil)', content: 'เจียวกระเทียมสับในน้ำมันงา 3 ขั้นตอน จนเปลี่ยนเป็นสีน้ำตาลเข้มเกือบดำ ส่งกลิ่นหอมไหม้เฉพาะตัว ใช้ราดราเมงทีหลัง', dateAdded: '2023-11-02' }
+            ],
+            checklist: [
+              { id: 't5_1', text: 'ซื้อวัตถุดิบทำซอสหมักหมูชาชูและไข่ต้มยางมะตูม', completed: true, priority: 'medium' },
+              { id: 't5_2', text: 'เคี่ยวน้ำซุปกระดูกหมูสูตรดั้งเดิมรวม 6 ชั่วโมงขึ้นไป', completed: true, priority: 'high' },
+              { id: 't5_3', text: 'นัดเชิญเพื่อนๆ ที่กลุ่มมาลองทานราเมงฝีมือเราที่บ้าน', completed: false, priority: 'low' }
+            ]
+          }
+        ];
+
+        // --- LIFECYCLE ---
+        onMounted(() => {
+          loadFromLocalStorage();
+          
+          // Setup keyboard shortcut Ctrl + K for real-time search
+          window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+              e.preventDefault();
+              const sInput = document.querySelector('input[type="text"]');
+              if (sInput) {
+                sInput.focus();
+                showToast('โฟกัสช่องค้นหาด่วนแล้ว! 🔍', 'info');
+              }
+            }
+          });
+
+          // Set active quicksave board target safely
+          if (boards.value.length > 0) {
+            quickSaveData.value.boardId = boards.value[0].id;
+          }
+        });
+
+        // --- ACTIONS & METHODS ---
+        
+        const loadFromLocalStorage = () => {
+          try {
+            const data = localStorage.getItem('pinora_boards');
+            if (data) {
+              boards.value = JSON.parse(data);
+            } else {
+              boards.value = defaultMockData;
+              saveToLocalStorage();
+            }
+          } catch (e) {
+            console.error('Error reading localStorage. Using mock data instead.');
+            boards.value = defaultMockData;
+          }
+        };
+
+        const saveToLocalStorage = () => {
+          try {
+            localStorage.setItem('pinora_boards', JSON.stringify(boards.value));
+          } catch (e) {
+            console.error('Could not save data to LocalStorage', e);
+          }
+        };
+
+        const resetToDefaultMockData = () => {
+          if (confirm('คุณต้องการรีเซ็ตบอร์ด ข้อมูล และเช็คลิสต์กลับสู่ค่าตั้งต้นดั้งเดิมทั้งหมดหรือไม่? (ข้อมูลที่บันทึกใหม่จะสูญหาย)')) {
+            boards.value = JSON.parse(JSON.stringify(defaultMockData));
+            saveToLocalStorage();
+            activeTab.value = 'home';
+            showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว! 🔄', 'success');
+          }
+        };
+
+        const showToast = (message, type = 'success') => {
+          const id = toastIdCounter.value++;
+          toasts.value.push({ id, message, type });
+          setTimeout(() => {
+            dismissToast(id);
+          }, 4000);
+        };
+
+        const dismissToast = (id) => {
+          toasts.value = toasts.value.filter(t => t.id !== id);
+        };
+
+        const toggleMobileMenu = () => {
+          isMobileMenuOpen.value = !isMobileMenuOpen.value;
+        };
+
+        const setActiveTab = (tabId) => {
+          activeTab.value = tabId;
+          isMobileMenuOpen.value = false; // Auto close mobile nav drawer
+        };
+
+        // UI Categories badges style selectors
+        const getCategoryBadgeClass = (category) => {
+          switch (category) {
+            case 'Work Project': return 'badge-work';
+            case 'Study & Learn': return 'badge-study';
+            case 'Travel Bucket List': return 'badge-travel';
+            case 'Ideas & Inspiration': return 'badge-ideas';
+            case 'Home & Recipes': return 'badge-home';
+            default: return 'badge-other';
+          }
+        };
+
+        // Checklist statistics calculations
+        const getBoardCheckedCount = (board) => {
+          if (!board || !board.checklist) return 0;
+          return board.checklist.filter(t => t.completed).length;
+        };
+
+        const getBoardProgress = (board) => {
+          if (!board || !board.checklist || board.checklist.length === 0) return 0;
+          const completed = getBoardCheckedCount(board);
+          return Math.round((completed / board.checklist.length) * 100);
+        };
+
+        // --- FILTERING & SEARCH LOGIC ---
+        const isBoardListView = computed(() => {
+          // Standard board views vs singular list-item filter view
+          return ['home', 'boards', 'archive', 'trash'].includes(activeTab.value);
+        });
+
+        const filteredBoards = computed(() => {
+          let list = [];
+          
+          if (activeTab.value === 'home' || activeTab.value === 'boards') {
+            list = boards.value.filter(b => !b.archived && !b.deleted);
+          } else if (activeTab.value === 'archive') {
+            list = boards.value.filter(b => b.archived && !b.deleted);
+          } else if (activeTab.value === 'trash') {
+            list = boards.value.filter(b => b.deleted);
+          }
+
+          // Real-time Global Filter search
+          if (searchQuery.value) {
+            const query = searchQuery.value.toLowerCase().trim();
+            list = list.filter(b => {
+              const matchesName = b.name.toLowerCase().includes(query);
+              const matchesCat = b.category.toLowerCase().includes(query);
+              const matchesItems = b.items.some(i => i.title.toLowerCase().includes(query) || i.content.toLowerCase().includes(query));
+              return matchesName || matchesCat || matchesItems;
+            });
+          }
+
+          // Sort engine
+          if (sortBy.value === 'recent') {
+            // Simulated sorted order (using mock property dateUpdated)
+            list.sort((a, b) => new Date(b.dateUpdated || 0) - new Date(a.dateUpdated || 0));
+          } else if (sortBy.value === 'alphabetical') {
+            list.sort((a, b) => a.name.localeCompare(b.name, 'th'));
+          } else if (sortBy.value === 'items') {
+            list.sort((a, b) => b.items.length - a.items.length);
+          }
+
+          return list;
+        });
+
+        const filteredItems = computed(() => {
+          if (isBoardListView.value) return [];
+
+          // Collecting items from across ALL non-deleted boards
+          let allItems = [];
+          boards.value.filter(b => !b.deleted).forEach(board => {
+            board.items.forEach(item => {
+              allItems.push({
+                ...item,
+                boardId: board.id,
+                boardName: board.name
+              });
+            });
+          });
+
+          // Filter by active category tab (e.g. 'filter-image' -> 'image')
+          const selectedType = activeTab.value.replace('filter-', '');
+          
+          if (selectedType !== 'all') {
+            allItems = allItems.filter(item => item.type === selectedType);
+          }
+
+          // Applying Real-time Search Query Filter
+          if (searchQuery.value) {
+            const query = searchQuery.value.toLowerCase().trim();
+            allItems = allItems.filter(item => 
+              item.title.toLowerCase().includes(query) || 
+              item.content.toLowerCase().includes(query)
+            );
+          }
+
+          return allItems;
+        });
+
+        // Dynamic Text Indicators based on selection
+        const currentViewTitle = computed(() => {
+          if (searchQuery.value) return 'ผลการค้นหาข้อมูลอัจฉริยะ';
+          
+          switch (activeTab.value) {
+            case 'home': return 'แผงควบคุมหน้าหลัก (Home Board)';
+            case 'boards': return 'คลังบอร์ดความรู้ทั้งหมดของฉัน';
+            case 'archive': return 'บอร์ดจดหมายเหตุ (Archived Boards)';
+            case 'trash': return 'ถังขยะรอการล้างข้อมูล (Trash)';
+            case 'filter-all': return 'คลังข้อมูลไอเทมจัดเก็บทั้งหมด';
+            case 'filter-image': return 'ภาพปกและรูปภาพที่เซฟไว้ (Images)';
+            case 'filter-video': return 'วิดีโอและภาพเคลื่อนไหวสำคัญ (Videos)';
+            case 'filter-file': return 'เอกสารประกอบและไฟล์ดาวน์โหลด (Files)';
+            case 'filter-link': return 'ลิงก์และเว็บไซต์ภายนอก (Links)';
+            case 'filter-note': return 'บันทึกด่วนและไอเดียสั้น (Notes)';
+            default: return 'รายการข้อมูล';
+          }
+        });
+
+        const currentViewSubtitle = computed(() => {
+          if (searchQuery.value) return 'แสดงบอร์ดและไอเทมย่อยที่มีข้อมูลสอดคล้องกับคีย์เวิร์ดที่คุณค้นหา';
+
+          switch (activeTab.value) {
+            case 'home': return 'ข้อมูลอัปเดตสถิติล่าสุด และบอร์ดดึงข้อมูลด่วนที่แนะนำสำหรับคุณวันนี้';
+            case 'boards': return 'บอร์ดจัดกลุ่มหัวข้อที่คุณสร้างไว้ เพื่อรักษาไอเดียให้ไม่สูญหาย';
+            case 'archive': return 'บอร์ดที่ปิดการใช้งานชั่วคราว คุณสามารถกู้คืนสู่หน้าหลักได้ตลอดเวลา';
+            case 'trash': return 'บอร์ดที่เตรียมลบออกจากฐานข้อมูลถาวร คุณยังสามารถกดคืนค่าได้ที่นี่';
+            case 'filter-all': return 'ดูรายการของเก็บสะสมทุกชิ้นแยกรายประเภทที่บันทึกข้ามทุกบอร์ดของคุณ';
+            case 'filter-image': return 'ดูเฉพาะรายการไอเทมรูปภาพและ Visual Bookmark ทั้งหมด';
+            case 'filter-video': return 'ดูวิดีโออ้างอิงและสื่อความบันเทิงที่คุณบุ๊กมาร์กไว้';
+            case 'filter-file': return 'ไฟล์ PDF และเอกสารต่างๆ ที่จดจ่อในการทำงาน';
+            case 'filter-link': return 'ที่รวมลิงก์อ้างอิงและบทความยอดฮิตที่คุณไม่ต้องการลืม';
+            case 'filter-note': return 'ไอเดียพรั่งพรูและข้อความประเด็นสำคัญที่คุณร่างสรุปไว้ในสมองส่วนที่สอง';
+            default: return 'แสดงรายการคัดสรร';
+          }
+        });
+
+        // Helper stats counting
+        const countItemsByType = (type) => {
+          let count = 0;
+          boards.value.filter(b => !b.deleted).forEach(b => {
+            if (type === 'all') {
+              count += b.items.length;
+            } else {
+              count += b.items.filter(i => i.type === type).length;
+            }
+          });
+          return count;
+        };
+
+        const totalItemsCount = computed(() => {
+          return countItemsByType('all');
+        });
+
+        const totalChecklistCount = computed(() => {
+          let count = 0;
+          boards.value.filter(b => !b.deleted && !b.archived).forEach(b => {
+            count += b.checklist.length;
+          });
+          return count;
+        });
+
+        const completedChecklistCount = computed(() => {
+          let count = 0;
+          boards.value.filter(b => !b.deleted && !b.archived).forEach(b => {
+            count += b.checklist.filter(t => t.completed).length;
+          });
+          return count;
+        });
+
+        // --- CORE BOARD MANAGEMENT ---
+        
+        const openCreateBoardModal = () => {
+          newBoardForm.value = {
+            name: '',
+            category: 'Work Project',
+            coverClass: boardCoverStyles[Math.floor(Math.random() * boardCoverStyles.length)].class,
+            coverImage: '',
+            checklist: [
+              { id: 1, text: 'เพิ่มลิงก์ข้อมูลสำคัญ', completed: false, priority: 'medium' },
+              { id: 2, text: 'จดบันทึกด่วนกันลืม', completed: false, priority: 'high' }
+            ]
+          };
+          showNewBoardModal.value = true;
+        };
+
+        const addNewChecklistItemToForm = () => {
+          newBoardForm.value.checklist.push({
+            id: Date.now() + Math.random(),
+            text: '',
+            completed: false,
+            priority: 'medium'
+          });
+        };
+
+        const removeChecklistItemFromForm = (index) => {
+          newBoardForm.value.checklist.splice(index, 1);
+        };
+
+        const createNewBoard = () => {
+          if (!newBoardForm.value.name.trim()) {
+            showToast('กรุณากรอกชื่อบอร์ดข้อมูลของคุณก่อนเซฟนะ! ⚠️', 'error');
+            return;
+          }
+
+          // Clean up initial empty checklist
+          const cleanChecklist = newBoardForm.value.checklist
+            .filter(t => t.text.trim() !== '')
+            .map((t, idx) => ({ 
+              id: 't_new_' + idx + '_' + Date.now(), 
+              text: t.text, 
+              completed: false, 
+              priority: t.priority || 'medium' 
+            }));
+
+          const newBoard = {
+            id: 'b_' + Date.now(),
+            name: newBoardForm.value.name.trim(),
+            category: newBoardForm.value.category.trim() || 'Other',
+            coverClass: newBoardForm.value.coverClass,
+            coverImage: newBoardForm.value.coverImage.trim() || null,
+            archived: false,
+            deleted: false,
+            dateUpdated: new Date().toISOString().split('T')[0],
+            items: [],
+            checklist: cleanChecklist
+          };
+
+          boards.value.unshift(newBoard);
+          saveToLocalStorage();
+          showNewBoardModal.value = false;
+          showToast(`สร้างบอร์ด "${newBoard.name}" สำเร็จแล้ว! 💜`, 'success');
+          
+          // Set to default destination for quicksave
+          quickSaveData.value.boardId = newBoard.id;
+        };
+
+        // Board state changers (Archive / Restore / Delete)
+        const archiveBoard = (id) => {
+          const board = boards.value.find(b => b.id === id);
+          if (board) {
+            board.archived = true;
+            board.dateUpdated = new Date().toISOString().split('T')[0];
+            saveToLocalStorage();
+            showToast(`ย้ายบอร์ด "${board.name}" เข้าคลังจดหมายเหตุแล้ว 📁`, 'success');
+          }
+        };
+
+        const restoreBoard = (id) => {
+          const board = boards.value.find(b => b.id === id);
+          if (board) {
+            board.archived = false;
+            board.deleted = false;
+            board.dateUpdated = new Date().toISOString().split('T')[0];
+            saveToLocalStorage();
+            showToast(`ดึงบอร์ด "${board.name}" คืนกลับหน้าหลักสำเร็จแล้ว! 🔄`, 'success');
+          }
+        };
+
+        const deleteBoard = (id) => {
+          const boardIndex = boards.value.findIndex(b => b.id === id);
+          if (boardIndex > -1) {
+            const board = boards.value[boardIndex];
+            
+            if (board.deleted) {
+              // Permanent Delete
+              if (confirm(`คุณต้องการลบบอร์ด "${board.name}" ออกแบบถาวรหรือไม่? (ข้อมูลภายในจะไม่สามารถกู้คืนได้อีก)`)) {
+                boards.value.splice(boardIndex, 1);
+                saveToLocalStorage();
+                showToast('ลบบอร์ดออกอย่างถาวรเสร็จสิ้น 🗑️', 'info');
+              }
+            } else {
+              // Move to Trash
+              board.deleted = true;
+              board.dateUpdated = new Date().toISOString().split('T')[0];
+              saveToLocalStorage();
+              showToast(`ย้ายบอร์ด "${board.name}" ไปถังขยะเรียบร้อยแล้ว`, 'info');
+            }
+          }
+        };
+
+        // --- DETAIL WINDOW ACTIONS ---
+        const openBoardDetail = (board) => {
+          selectedBoard.value = board;
+          newTaskText.value = '';
+          newTaskPriority.value = 'medium';
+        };
+
+        const addTaskToBoard = (board) => {
+          if (!newTaskText.value.trim()) return;
+          
+          board.checklist.push({
+            id: 't_m_' + Date.now(),
+            text: newTaskText.value.trim(),
+            completed: false,
+            priority: newTaskPriority.value
+          });
+          
+          newTaskText.value = '';
+          newTaskPriority.value = 'medium';
+          board.dateUpdated = new Date().toISOString().split('T')[0];
+          saveToLocalStorage();
+          showToast('เพิ่มหัวข้อเช็คลิสต์ใหม่แล้ว!', 'success');
+        };
+
+        const deleteTaskFromBoard = (boardId, taskId) => {
+          const board = boards.value.find(b => b.id === boardId);
+          if (board) {
+            board.checklist = board.checklist.filter(t => t.id !== taskId);
+            board.dateUpdated = new Date().toISOString().split('T')[0];
+            saveToLocalStorage();
+            showToast('ลบรายการเช็คลิสต์เรียบร้อย', 'info');
+          }
+        };
+
+        // --- ITEM MANAGEMENT ACTIONS ---
+        const openAddItemToBoard = (board) => {
+          activeBoardForNewItem.value = board;
+          newItemForm.value = {
+            boardId: board ? board.id : '',
+            type: 'link',
+            title: '',
+            content: ''
+          };
+          showNewItemModal.value = true;
+        };
+
+        const getItemContentPlaceholder = (type) => {
+          switch (type) {
+            case 'link': return 'วางลิงค์ปลายทาง เช่น about:invalid#zPythonSafez';
+            case 'image': return 'พิมพ์หรือวาง URL ของรูปภาพ เช่น https://images.unsplash.com/...';
+            case 'file': return 'พิมพ์รายละเอียด เช่น PDF File | ขนาด 3.2 MB';
+            case 'video': return 'วางลิงก์วิดีโอจาก YouTube / Vimeo เช่น about:invalid#zPythonSafez...';
+            default: return 'รายละเอียดบันทึกย่อความยาวตามชอบ...';
+          }
+        };
+
+        const addNewItem = () => {
+          const targetBoardId = activeBoardForNewItem.value ? activeBoardForNewItem.value.id : newItemForm.value.boardId;
+          
+          if (!targetBoardId) {
+            showToast('กรุณาเลือกบอร์ดปลายทางก่อนบันทึก! ⚠️', 'error');
+            return;
+          }
+          if (!newItemForm.value.title.trim()) {
+            showToast('กรุณากรอกชื่อหัวข้อไอเทม! ⚠️', 'error');
+            return;
+          }
+
+          const targetBoard = boards.value.find(b => b.id === targetBoardId);
+          if (targetBoard) {
+            const newItem = {
+              id: 'i_' + Date.now(),
+              type: newItemForm.value.type,
+              title: newItemForm.value.title.trim(),
+              content: newItemForm.value.content.trim() || 'ไม่ได้ระบุคำอธิบายเพิ่มเติม',
+              dateAdded: new Date().toISOString().split('T')[0]
+            };
+
+            targetBoard.items.push(newItem);
+            targetBoard.dateUpdated = new Date().toISOString().split('T')[0];
+            saveToLocalStorage();
+            
+            showNewItemModal.value = false;
+            showToast(`เพิ่ม "${newItem.title}" ลงบอร์ดแล้ว! ⚡`, 'success');
+
+            // If we are currently view a Board detail, ensure it gets refreshed smoothly
+            if (selectedBoard.value && selectedBoard.value.id === targetBoardId) {
+              selectedBoard.value = targetBoard;
+            }
+          }
+        };
+
+        const removeItemFromBoard = (boardId, itemId) => {
+          const board = boards.value.find(b => b.id === boardId);
+          if (board) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบไอเทมนี้ออกจากบอร์ด?')) {
+              board.items = board.items.filter(i => i.id !== itemId);
+              board.dateUpdated = new Date().toISOString().split('T')[0];
+              saveToLocalStorage();
+              showToast('ลบไอเทมออกจากบอร์ดเรียบร้อยแล้ว', 'info');
+
+              if (selectedBoard.value && selectedBoard.value.id === boardId) {
+                selectedBoard.value = board;
+              }
+            }
+          }
+        };
+
+        const viewItemDetails = (item) => {
+          selectedItem.value = item;
+        };
+
+        // --- UNIVERSAL QUICK-SAVE ACTIONS ---
+        const triggerQuickSave = () => {
+          const bId = quickSaveData.value.boardId;
+          if (!bId) {
+            showToast('กรุณาสร้างหรือเลือกบอร์ดปลายทางในการบันทึกก่อน! ⚠️', 'error');
+            return;
+          }
+
+          const targetBoard = boards.value.find(b => b.id === bId);
+          if (!targetBoard) return;
+
+          let title = '';
+          let content = '';
+          const type = quickSaveType.value;
+
+          if (type === 'link') {
+            if (!quickSaveData.value.link.trim()) {
+              showToast('กรุณาวางลิงก์เพื่อเซฟ! ⚠️', 'error');
+              return;
+            }
+            content = quickSaveData.value.link.trim();
+            // Simple title extraction mock
+            try {
+              const domain = new URL(content).hostname;
+              title = `เว็บอ้างอิงจาก ${domain}`;
+            } catch {
+              title = 'ลิงก์ที่บันทึกด่วน';
+            }
+          } else if (type === 'note') {
+            if (!quickSaveData.value.note.trim()) {
+              showToast('กรุณาเขียนรายละเอียดของโน้ต! ⚠️', 'error');
+              return;
+            }
+            content = quickSaveData.value.note.trim();
+            title = content.split('\n')[0].substring(0, 30) + '...';
+          } else if (type === 'image') {
+            if (!quickSaveData.value.image.trim()) {
+              showToast('กรุณาวาง URL ของรูปภาพ! ⚠️', 'error');
+              return;
+            }
+            content = quickSaveData.value.image.trim();
+            title = 'รูปภาพอ้างอิงแรงบันดาลใจด่วน';
+          }
+
+          const newItem = {
+            id: 'i_quick_' + Date.now(),
+            type: type,
+            title: title,
+            content: content,
+            dateAdded: new Date().toISOString().split('T')[0]
+          };
+
+          targetBoard.items.push(newItem);
+          targetBoard.dateUpdated = new Date().toISOString().split('T')[0];
+          saveToLocalStorage();
+
+          // Reset inputs
+          quickSaveData.value.link = '';
+          quickSaveData.value.note = '';
+          quickSaveData.value.image = '';
+          
+          showToast(`บันทึกข้อมูลด่วนลงในบอร์ด "${targetBoard.name}" แล้ว! 💜`, 'success');
+        };
+
+        // --- DRAG & DROP SIMULATED EVENTS ---
+        const onDragOver = (e) => {
+          isDragging.value = true;
+        };
+
+        const onDragLeave = () => {
+          isDragging.value = false;
+        };
+
+        const onDrop = (e) => {
+          isDragging.value = false;
+          const bId = quickSaveData.value.boardId;
+          if (!bId) {
+            showToast('กรุณาเลือกบอร์ดปลายทางก่อนลากวางไฟล์! ⚠️', 'error');
+            return;
+          }
+
+          const targetBoard = boards.value.find(b => b.id === bId);
+          if (!targetBoard) return;
+
+          // Checking for files or texts
+          let textData = e.dataTransfer.getData('text');
+          
+          if (textData) {
+            // Check if it is a Link
+            let type = 'note';
+            let title = 'ข้อความจากการลากวาง';
+            if (textData.startsWith('http://') || textData.startsWith('https://')) {
+              type = 'link';
+              try {
+                title = `ลิงก์จากการลาก: ${new URL(textData).hostname}`;
+              } catch {
+                title = 'ลิงก์ที่ลากมาวางเพื่อเซฟ';
+              }
+            }
+
+            const newItem = {
+              id: 'i_drag_' + Date.now(),
+              type: type,
+              title: title,
+              content: textData,
+              dateAdded: new Date().toISOString().split('T')[0]
+            };
+
+            targetBoard.items.push(newItem);
+            targetBoard.dateUpdated = new Date().toISOString().split('T')[0];
+            saveToLocalStorage();
+            showToast(`ลากวางบันทึกข้อความสำเร็จลง "${targetBoard.name}"! 🎉`, 'success');
+          } else {
+            // Mock file import
+            const newItem = {
+              id: 'i_drag_file_' + Date.now(),
+              type: 'file',
+              title: 'ไฟล์นำเข้าลากวาง_Draft.png',
+              content: 'ไฟล์รูปภาพต้นแบบขนาด 1.2 MB ถูกดรอปเซฟอย่างสมบูรณ์แบบ',
+              dateAdded: new Date().toISOString().split('T')[0]
+            };
+            targetBoard.items.push(newItem);
+            targetBoard.dateUpdated = new Date().toISOString().split('T')[0];
+            saveToLocalStorage();
+            showToast(`จำลองอัปโหลดไฟล์ดรอปเซฟสำเร็จแล้ว! 📂`, 'success');
+          }
+        };
+
+        return {
+          // States
+          isMobileMenuOpen,
+          activeTab,
+          searchQuery,
+          sortBy,
+          toasts,
+          showNewBoardModal,
+          showNewItemModal,
+          activeBoardForNewItem,
+          selectedBoard,
+          selectedItem,
+          isDragging,
+          quickSaveType,
+          quickSaveData,
+          newBoardForm,
+          newItemForm,
+          newTaskText,
+          newTaskPriority,
+          boards,
+          
+          // Constants
+          standardCategories,
+          boardCoverStyles,
+          menus,
+          typeFilters,
+
+          // Computed
+          isBoardListView,
+          filteredBoards,
+          filteredItems,
+          currentViewTitle,
+          currentViewSubtitle,
+          totalItemsCount,
+          totalChecklistCount,
+          completedChecklistCount,
+
+          // Actions
+          resetToDefaultMockData,
+          dismissToast,
+          toggleMobileMenu,
+          setActiveTab,
+          getCategoryBadgeClass,
+          getBoardCheckedCount,
+          getBoardProgress,
+          countItemsByType,
+          openCreateBoardModal,
+          addNewChecklistItemToForm,
+          removeChecklistItemFromForm,
+          createNewBoard,
+          archiveBoard,
+          restoreBoard,
+          deleteBoard,
+          openBoardDetail,
+          addTaskToBoard,
+          deleteTaskFromBoard,
+          openAddItemToBoard,
+          getItemContentPlaceholder,
+          addNewItem,
+          removeItemFromBoard,
+          viewItemDetails,
+          triggerQuickSave,
+          onDragOver,
+          onDragLeave,
+          onDrop,
+          saveToLocalStorage
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
